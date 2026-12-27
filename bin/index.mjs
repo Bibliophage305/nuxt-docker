@@ -323,4 +323,5 @@ try {
   console.error(`    ${BASE_ARGS.join(" ")} ${args.join(" ")}`);
   console.error("");
   console.error("npx nuxi-docker help for a list of valid commands");
+  process.exit(err.status ?? 1);
 }

@@ -89,3 +89,8 @@ test("init exits with 0 on success", () => {
   fs.mkdirSync(path.join(project, "my-app")); // normally created by nuxi init
   assert.equal(run(["init", "my-app"]).status, 0);
 });
+
+test("the exit code of a failed command is passed on", () => {
+  addComposeFile();
+  assert.equal(run(["npm", "test"], { exit: 3 }).status, 3);
+});
