@@ -70,7 +70,7 @@ HMR_PORT=24679
 POSTGRES_PORT=5433
 ```
 
-If you change `HMR_PORT`, which is used for hot module replacement, tell Nuxt to use the same port in `nuxt.config.ts`:
+`HMR_PORT` is only used by versions of Nuxt before 4.5, which run hot module replacement on a separate port. For those versions, also tell Nuxt to use the same port in `nuxt.config.ts`. From 4.5 onwards this isn't needed:
 
 ```ts
 export default defineNuxtConfig({
