@@ -1,4 +1,4 @@
-FROM node:24-bullseye-slim
+FROM node:26-trixie-slim
 
 ARG DOCKER_USER_UID
 ARG DOCKER_USER_GID
@@ -12,7 +12,8 @@ RUN chmod +x /usr/local/bin/free_gid.sh \
 RUN groupmod -g $DOCKER_USER_GID node \
     && usermod -u $DOCKER_USER_UID -g $DOCKER_USER_GID node
 
-RUN npm install -g pnpm bun
+# Yarn is no longer included in the node image
+RUN npm install -g --allow-scripts=pnpm,bun,yarn pnpm bun yarn
 
 RUN mkdir -p /home/node/src
 WORKDIR /home/node/src
