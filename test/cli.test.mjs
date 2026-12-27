@@ -142,3 +142,7 @@ test("psql uses the postgres container's credentials", () => {
   assert.deepEqual(runPsql([], { POSTGRES_USER: "me", POSTGRES_DB: "app" }), ["me", "app"]);
   assert.deepEqual(runPsql([], {}), ["postgres", "postgres"]);
 });
+
+test("psql passes on its arguments", () => {
+  assert.deepEqual(runPsql(["-c", "select 1"], {}), ["postgres", "postgres", "-c", "select 1"]);
+});

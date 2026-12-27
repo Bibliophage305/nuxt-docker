@@ -110,7 +110,7 @@ Commands prefixed with `postgres` are forwarded to the Postgres container:
 
 - `npx nuxi-docker postgres [args]`: Execute Postgres-related commands.
 - `npx nuxi-docker postgres shell`: Initiate a terminal in the Postgres container.
-- `npx nuxi-docker psql`: Open a Postgres CLI terminal in the Postgres container.
+- `npx nuxi-docker psql [args]`: Open a Postgres CLI terminal in the Postgres container.
 
 ### Docker Compose Proxy
 

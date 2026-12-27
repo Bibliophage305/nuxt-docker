@@ -53,7 +53,7 @@ function help() {
   console.log("Commands prefixed with 'postgres' are forwarded to the Postgres container:");
   console.log("    npx nuxi-docker postgres [args]");
   console.log("    npx nuxi-docker postgres shell");
-  console.log("    npx nuxi-docker psql");
+  console.log("    npx nuxi-docker psql [args]");
   console.log("");
   console.log("DOCKER COMPOSE PROXY");
   console.log("Any other command is proxied to Docker Compose.");
@@ -282,7 +282,9 @@ switch (process.argv[2]) {
       "postgres",
       "sh",
       "-c",
-      'export PGUSER="${POSTGRES_USER:-postgres}"; export PGDATABASE="${POSTGRES_DB:-$PGUSER}"; exec psql'
+      'export PGUSER="${POSTGRES_USER:-postgres}"; export PGDATABASE="${POSTGRES_DB:-$PGUSER}"; exec psql "$@"',
+      "psql",
+      ...process.argv.slice(3)
     );
     break;
 
