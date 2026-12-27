@@ -1,33 +1,56 @@
 services:
   postgres:
     image: postgres:18
-    restart: always
-
+    restart: unless-stopped
     environment:
       PGPASSWORD: "${POSTGRES_PASSWORD:-postgres}"
       POSTGRES_DB: "${POSTGRES_DATABASE:-postgres}"
       POSTGRES_USER: "${POSTGRES_USER:-postgres}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
-    volumes: 
+      - "${BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432"
+    volumes:
       - postgres:/var/lib/postgresql
-  
+    healthcheck:
+      # Postgres only listens on TCP once it has finished setting up a new database
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   nuxt-app:
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
     user: "${DOCKER_USER_UID}:${DOCKER_USER_GID}"
     build:
       context: "${DOCKERFILE_DIRECTORY}"
       args:
         - DOCKER_USER_UID=${DOCKER_USER_UID}
         - DOCKER_USER_GID=${DOCKER_USER_GID}
-    tty: true
+        - NODE_VERSION=${APP_NODE_VERSION:-26}
+    # Stay up and wait for commands such as `npx nuxt-docker dev`
+    command: ["sleep", "infinity"]
+    init: true
+    environment:
+      # Set DATABASE_URL in .env if the password has characters that need to be escaped
+      DATABASE_URL: "${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DATABASE:-postgres}}"
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: "${POSTGRES_USER:-postgres}"
+      PGPASSWORD: "${POSTGRES_PASSWORD:-postgres}"
+      PGDATABASE: "${POSTGRES_DATABASE:-postgres}"
+      # Otherwise pnpm creates its store in the project directory
+      PNPM_CONFIG_STORE_DIR: /home/node/.pnpm-store
+    # Lets the app reach services running on the host at host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - "${APP_PORT:-3000}:3000"
+      - "${BIND_ADDRESS:-127.0.0.1}:${APP_PORT:-3000}:3000"
       # Only used before Nuxt 4.5. The browser connects to the port that Vite listens
       # on, so both sides must match
-      - "${HMR_PORT:-24678}:${HMR_PORT:-24678}"
+      - "${BIND_ADDRESS:-127.0.0.1}:${HMR_PORT:-24678}:${HMR_PORT:-24678}"
     volumes:
       - .:/home/node/src
 

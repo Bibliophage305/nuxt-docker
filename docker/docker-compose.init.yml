@@ -1,3 +1,4 @@
+name: nuxt-docker-init
 services:
   nuxt-app-init:
     user: "${DOCKER_USER_UID}:${DOCKER_USER_GID}"
@@ -6,5 +7,11 @@ services:
       args:
         - DOCKER_USER_UID=${DOCKER_USER_UID}
         - DOCKER_USER_GID=${DOCKER_USER_GID}
+    init: true
+    # Use the existing default network rather than leaving a new one behind
+    network_mode: bridge
+    environment:
+      # This has to match docker-compose.yml, as pnpm records it in the project
+      PNPM_CONFIG_STORE_DIR: /home/node/.pnpm-store
     volumes:
       - "${PARENT_DIRECTORY}:/home/node/src"
