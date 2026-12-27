@@ -2,7 +2,7 @@
 
 Nuxi-Docker is a preconfigured Docker development environment for Nuxt.js projects, with a drop-in replacement for the Nuxt CLI.
 
-Inspired by [Laravel Sail](https://laravel.com/docs/8.x/sail) and [Vessel](https://vessel.shippingdocker.com/).
+Inspired by [Laravel Sail](https://laravel.com/docs/sail) and [Vessel](https://vessel.shippingdocker.com/).
 
 ## Quick Start
 
