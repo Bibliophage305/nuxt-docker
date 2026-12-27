@@ -94,3 +94,17 @@ test("the exit code of a failed command is passed on", () => {
   addComposeFile();
   assert.equal(run(["npm", "test"], { exit: 3 }).status, 3);
 });
+
+test("install copies the project files but keeps an existing .env", () => {
+  fs.writeFileSync(path.join(project, ".env"), "MINE=1\n");
+  assert.equal(run(["install"]).status, 0);
+  assert.ok(fs.existsSync(path.join(project, "docker-compose.yml")));
+  assert.equal(fs.readFileSync(path.join(project, ".env"), "utf8"), "MINE=1\n");
+});
+
+test("init reports a failure to copy the project files", () => {
+  // The stub doesn't create my-app, so there is nowhere to copy to
+  const { status, stdout } = run(["init", "my-app"]);
+  assert.notEqual(status, 0);
+  assert.doesNotMatch(stdout, /init complete/);
+});

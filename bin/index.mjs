@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { execSync } from "child_process";
-import { existsSync, copyFile } from "fs";
+import { existsSync, copyFileSync } from "fs";
 import { config } from "dotenv";
 import { fileURLToPath } from "url";
 import * as path from "path";
@@ -111,12 +111,9 @@ if (process.argv[2] == "install") {
   }
 
   for (const filename of files_to_copy) {
-    copyFile(
+    copyFileSync(
       path.join(__dirname, "docker", filename),
-      path.join(PROJECT_DIRECTORY, filename),
-      (err) => {
-        if (err) throw err;
-      }
+      path.join(PROJECT_DIRECTORY, filename)
     );
   }
 
@@ -170,12 +167,9 @@ if (process.argv[2] === "init") {
   }
 
   for (const filename of ["docker-compose.yml", ".env"]) {
-    copyFile(
+    copyFileSync(
       path.join(__dirname, "docker", filename),
-      path.join(PARENT_DIRECTORY, PROJECT_DIRECTORY, filename),
-      (err) => {
-        if (err) throw err;
-      }
+      path.join(PARENT_DIRECTORY, PROJECT_DIRECTORY, filename)
     );
   }
 
