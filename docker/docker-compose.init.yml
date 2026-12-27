@@ -1,4 +1,3 @@
-version: "3.8"
 services:
   nuxt-app-init:
     user: "${DOCKER_USER_UID}:${DOCKER_USER_GID}"

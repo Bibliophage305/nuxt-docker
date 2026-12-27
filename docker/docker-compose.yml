@@ -1,4 +1,3 @@
-version: "3.8"
 services:
   postgres:
     image: postgres:18
@@ -16,8 +15,6 @@ services:
   
   nuxt-app:
     depends_on:
-      - postgres
-    links:
       - postgres
     user: "${DOCKER_USER_UID}:${DOCKER_USER_GID}"
     build:
