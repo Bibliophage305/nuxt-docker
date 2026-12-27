@@ -6,6 +6,9 @@
   "bin": {
     "nuxi-docker": "bin/index.mjs"
   },
+  "scripts": {
+    "test": "node --test"
+  },
   "author": "Chris Hampson",
   "license": "ISC",
   "dependencies": {

@@ -1,0 +1,80 @@
+import { test, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CLI = path.join(ROOT, "bin", "index.mjs");
+
+// A stand-in for docker which records the arguments it is given.
+//   STUB_RUNNING: space separated services which `ps -q` reports as running
+//   STUB_EXIT:    exit code for anything other than `ps`
+const STUB = `#!${process.execPath}
+const fs = require("fs");
+const args = process.argv.slice(2);
+if (args.length === 1) process.exit(0); // "docker compose" availability probe
+const command = args.slice(3); // drop: compose -f <file>
+if (command[0] === "ps") {
+  const running = process.env.STUB_RUNNING.split(" ").filter(Boolean);
+  const wanted = command.slice(2);
+  const ids = running.filter((s) => !wanted.length || wanted.includes(s));
+  if (ids.length) console.log(ids.join("\\n"));
+  process.exit(0);
+}
+fs.appendFileSync(process.env.STUB_LOG, JSON.stringify(command) + "\\n");
+process.exit(Number(process.env.STUB_EXIT));
+`;
+
+let tmp, project;
+
+beforeEach(() => {
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nuxi-docker-"));
+  project = path.join(tmp, "project");
+  fs.mkdirSync(project);
+  fs.mkdirSync(path.join(tmp, "bin"));
+  fs.writeFileSync(path.join(tmp, "bin", "docker"), STUB, { mode: 0o755 });
+});
+
+afterEach(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+function addComposeFile() {
+  fs.copyFileSync(
+    path.join(ROOT, "docker", "docker-compose.yml"),
+    path.join(project, "docker-compose.yml")
+  );
+}
+
+// Run the CLI in the project directory, returning the commands docker received
+function run(args, { running = "nuxt-app postgres", exit = 0 } = {}) {
+  const log = path.join(tmp, "log");
+  fs.rmSync(log, { force: true });
+  const result = spawnSync(process.execPath, [CLI, ...args], {
+    cwd: project,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      PATH: `${path.join(tmp, "bin")}${path.delimiter}${process.env.PATH}`,
+      STUB_LOG: log,
+      STUB_RUNNING: running,
+      STUB_EXIT: String(exit),
+    },
+  });
+  const commands = fs.existsSync(log)
+    ? fs.readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l))
+    : [];
+  return { ...result, commands };
+}
+
+test("nuxi commands are proxied to the app container", () => {
+  addComposeFile();
+  const { commands } = run(["dev", "--open"]);
+  assert.deepEqual(commands, [["exec", "nuxt-app", "npx", "nuxi", "dev", "--open"]]);
+});
+
+test("unknown commands are proxied to docker compose", () => {
+  addComposeFile();
+  assert.deepEqual(run(["up", "-d"]).commands, [["up", "-d"]]);
+});
