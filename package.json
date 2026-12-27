@@ -12,6 +12,23 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "github:Bibliophage305/nuxt-docker"
-  }
+    "url": "git+https://github.com/Bibliophage305/nuxt-docker.git"
+  },
+  "homepage": "https://github.com/Bibliophage305/nuxt-docker#readme",
+  "bugs": "https://github.com/Bibliophage305/nuxt-docker/issues",
+  "keywords": [
+    "nuxt",
+    "docker",
+    "docker-compose",
+    "postgres",
+    "development-environment",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "docker"
+  ]
 }
