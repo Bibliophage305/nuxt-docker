@@ -2,7 +2,6 @@
 
 import { spawnSync } from "child_process";
 import { existsSync, copyFileSync } from "fs";
-import { config } from "dotenv";
 import { fileURLToPath } from "url";
 import * as os from "os";
 import * as path from "path";
@@ -198,8 +197,6 @@ if (process.argv[2] === "init") {
 
   process.exit(0);
 }
-
-config();
 
 const COMPOSE_FILE = COMPOSE_FILENAME;
 
