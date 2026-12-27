@@ -78,3 +78,9 @@ test("unknown commands are proxied to docker compose", () => {
   addComposeFile();
   assert.deepEqual(run(["up", "-d"]).commands, [["up", "-d"]]);
 });
+
+test("nuxi-build runs nuxi build without passing on its own name", () => {
+  addComposeFile();
+  const { commands } = run(["nuxi-build", "--prerender"]);
+  assert.deepEqual(commands, [["exec", "nuxt-app", "npx", "nuxi", "build", "--prerender"]]);
+});

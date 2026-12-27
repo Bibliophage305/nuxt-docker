@@ -246,7 +246,7 @@ switch (process.argv[2]) {
       "npx",
       "nuxi",
       "build",
-      ...process.argv.slice(2)
+      ...process.argv.slice(3)
     );
     break;
 
