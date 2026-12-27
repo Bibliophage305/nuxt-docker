@@ -200,7 +200,7 @@ npx nuxt-docker up -d
 npx nuxt-docker exec -T postgres psql -U postgres < backup.sql
 ```
 
-If you changed `POSTGRES_USER`, use that instead of `postgres` after `-U`.
+The error `role "postgres" already exists` is expected, and can be ignored. If you changed `POSTGRES_USER`, use that instead of `postgres` after `-U`.
 
 ### Docker Compose Proxy
 
