@@ -207,15 +207,15 @@ composeFileExists(COMPOSE_FILE);
 
 const args = [];
 
-function appIsRunning() {
-  // If `docker compose ps -q` returns nothing then no containers are running, and
-  // nothing should execute unless it's being passed to the docker-compose binary
-  const { status, stdout } = dockerCompose(COMPOSE_FILE, ["ps", "-q"], ["inherit", "pipe", "inherit"]);
+function serviceIsRunning(service) {
+  // If `docker compose ps -q <service>` returns nothing then its container is not running,
+  // so there is nothing to execute the command in
+  const { status, stdout } = dockerCompose(COMPOSE_FILE, ["ps", "-q", service], ["inherit", "pipe", "inherit"]);
   if (status !== 0) {
     process.exit(status);
   }
   if (stdout.toString().trim().length == 0) {
-    console.error("The container is not running.");
+    console.error(`The ${service} container is not running.`);
     console.error("Bring the container up with npx nuxi-docker up -d");
     process.exit(1);
   }
@@ -236,13 +236,13 @@ switch (process.argv[2]) {
   case "preview":
   case "typecheck":
   case "upgrade":
-    appIsRunning();
+    serviceIsRunning("nuxt-app");
     args.push("exec", "nuxt-app", "npx", "nuxi", ...process.argv.slice(2));
     break;
 
   // Proxy build to the nuxi cli on the app container
   case "nuxi-build":
-    appIsRunning();
+    serviceIsRunning("nuxt-app");
     args.push(
       "exec",
       "nuxt-app",
@@ -255,7 +255,7 @@ switch (process.argv[2]) {
 
   // Proxy commands to the nuxi cli on the application container
   case "nuxi":
-    appIsRunning();
+    serviceIsRunning("nuxt-app");
     args.push("exec", "nuxt-app", "npx", "nuxi", ...process.argv.slice(3));
     break;
 
@@ -269,14 +269,14 @@ switch (process.argv[2]) {
   case "pnpx":
   case "bun":
   case "bunx":
-    appIsRunning();
+    serviceIsRunning("nuxt-app");
     args.push("exec", "nuxt-app", process.argv[2], ...process.argv.slice(3));
     break;
 
   // Initiate a PostgreSQL CLI terminal session within the postgres container, using
   // the credentials that the container itself was configured with
   case "psql":
-    appIsRunning();
+    serviceIsRunning("postgres");
     args.push(
       "exec",
       "postgres",
@@ -291,13 +291,13 @@ switch (process.argv[2]) {
   // Initiate a shell within the application container
   case "shell":
   case "bash":
-    appIsRunning();
+    serviceIsRunning("nuxt-app");
     args.push("exec", "nuxt-app", "/bin/sh", ...process.argv.slice(3));
     break;
 
   // Proxy commands to the postgres container
   case "postgres":
-    appIsRunning();
+    serviceIsRunning("postgres");
     args.push("exec", "postgres");
 
     switch (process.argv[3]) {

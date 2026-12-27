@@ -146,3 +146,14 @@ test("psql uses the postgres container's credentials", () => {
 test("psql passes on its arguments", () => {
   assert.deepEqual(runPsql(["-c", "select 1"], {}), ["postgres", "postgres", "-c", "select 1"]);
 });
+
+test("commands need the service they run in to be running", () => {
+  addComposeFile();
+  const dev = run(["dev"], { running: "postgres" });
+  assert.equal(dev.status, 1);
+  assert.match(dev.stderr, /nuxt-app container is not running/);
+  assert.deepEqual(dev.commands, []);
+
+  assert.equal(run(["psql"], { running: "nuxt-app" }).status, 1);
+  assert.equal(run(["psql"], { running: "postgres" }).status, 0);
+});
