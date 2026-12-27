@@ -1,6 +1,6 @@
 # Nuxi-Docker
 
-Nuxi-Docker is a preconfigured Docker development environment for Nuxt.js projects, with a drop-in replacement for the Nuxi CLI.
+Nuxi-Docker is a preconfigured Docker development environment for Nuxt.js projects, with a drop-in replacement for the Nuxt CLI.
 
 Inspired by [Laravel Sail](https://laravel.com/docs/8.x/sail) and [Vessel](https://vessel.shippingdocker.com/).
 
@@ -18,7 +18,7 @@ Bring up the Docker environment:
 npx nuxi-docker up -d
 ```
 
-Use `nuxi-docker` as a drop-in replacement for `nuxi`:
+Use `nuxi-docker` as a drop-in replacement for `nuxt`:
 
 ```bash
 npx nuxi-docker dev
@@ -80,21 +80,25 @@ export default defineNuxtConfig({
 
 Then recreate the containers with `npx nuxi-docker up -d`. If your `docker-compose.yml` was created by version 0.0.13 or earlier, first update the ports of `nuxt-app` to match the [current version](docker/docker-compose.yml).
 
-### Commands Proxied to Nuxi
+### Commands Proxied to Nuxt
 
-The following commands are proxied directly to Nuxi in the app container:
+The following commands are proxied directly to the [Nuxt CLI](https://nuxt.com/docs/api/commands) in the app container:
 
 - `add`
+- `add-template`
 - `analyze`
-- `build-module`
 - `cleanup`
+- `curl`
 - `dev`
 - `devtools`
+- `docs`
 - `generate`
 - `info`
-- `init`
+- `module`
 - `prepare`
 - `preview`
+- `task`
+- `test`
 - `typecheck`
 - `upgrade`
 
@@ -104,17 +108,25 @@ To use these commands, execute:
 npx nuxi-docker <COMMAND> [args]
 ```
 
-### Nuxi Build
+### Nuxt Build
 
-To avoid collision with Docker Compose's `build`, use `nuxi-build` to run Nuxi's build in the app container:
+To avoid collision with Docker Compose's `build`, use `nuxt-build` to run Nuxt's build in the app container:
 
 ```bash
-npx nuxi-docker nuxi-build [args]
+npx nuxi-docker nuxt-build [args]
 ```
+
+Any other Nuxt command can be run with `nuxt`. For example, `start` on its own is a Docker Compose command, so to run Nuxt's:
+
+```bash
+npx nuxi-docker nuxt start
+```
+
+The older names `nuxi` and `nuxi-build` still work, and do the same as `nuxt` and `nuxt-build`.
 
 ### Commands proxied to binaries in the app container
 
-The commands `nuxi`, `nuxt`, `node`, `npm`, `npx`, `yarn`, `pnpm`, `pnpx`, `bun`, and `bunx` are proxied to the binaries in the app container. Use them by running:
+The commands `node`, `npm`, `npx`, `yarn`, `pnpm`, `pnpx`, `bun`, and `bunx` are proxied to the binaries in the app container. Use them by running:
 
 ```bash
 npx nuxi-docker <COMMAND> [args]

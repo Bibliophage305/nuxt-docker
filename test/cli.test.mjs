@@ -68,10 +68,10 @@ function run(args, { running = "nuxt-app postgres", exit = 0 } = {}) {
   return { ...result, commands };
 }
 
-test("nuxi commands are proxied to the app container", () => {
+test("nuxt commands are proxied to the app container", () => {
   addComposeFile();
   const { commands } = run(["dev", "--open"]);
-  assert.deepEqual(commands, [["exec", "nuxt-app", "npx", "nuxi", "dev", "--open"]]);
+  assert.deepEqual(commands, [["exec", "nuxt-app", "npx", "nuxt", "dev", "--open"]]);
 });
 
 test("unknown commands are proxied to docker compose", () => {
@@ -79,10 +79,26 @@ test("unknown commands are proxied to docker compose", () => {
   assert.deepEqual(run(["up", "-d"]).commands, [["up", "-d"]]);
 });
 
-test("nuxi-build runs nuxi build without passing on its own name", () => {
+test("nuxt-build runs nuxt build without passing on its own name", () => {
   addComposeFile();
-  const { commands } = run(["nuxi-build", "--prerender"]);
-  assert.deepEqual(commands, [["exec", "nuxt-app", "npx", "nuxi", "build", "--prerender"]]);
+  for (const name of ["nuxt-build", "nuxi-build"]) {
+    const { commands } = run([name, "--prerender"]);
+    assert.deepEqual(commands, [["exec", "nuxt-app", "npx", "nuxt", "build", "--prerender"]]);
+  }
+});
+
+test("nuxt and nuxi run any nuxt command", () => {
+  addComposeFile();
+  for (const name of ["nuxt", "nuxi"]) {
+    const { commands } = run([name, "start", "--port", "3000"]);
+    assert.deepEqual(commands, [["exec", "nuxt-app", "npx", "nuxt", "start", "--port", "3000"]]);
+  }
+});
+
+test("build and start are left to docker compose", () => {
+  addComposeFile();
+  assert.deepEqual(run(["build"]).commands, [["build"]]);
+  assert.deepEqual(run(["start"]).commands, [["start"]]);
 });
 
 test("init exits with 0 on success", () => {

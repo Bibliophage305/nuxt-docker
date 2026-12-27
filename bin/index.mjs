@@ -9,7 +9,7 @@ import * as path from "path";
 
 function help() {
   console.log("");
-  console.log("nuxi-docker - a preconfigured docker environment to interact with Nuxt projects using the Nuxi CLI");
+  console.log("nuxi-docker - a preconfigured docker environment to interact with Nuxt projects using the Nuxt CLI");
   console.log("");
   console.log("QUICK START");
   console.log("Start a new project:");
@@ -30,18 +30,20 @@ function help() {
   console.log("To integrate Nuxi-Docker into an existing Nuxt.js project:");
   console.log("    npx nuxi-docker install");
   console.log("");
-  console.log("COMMANDS PROXIED TO NUXI");
-  console.log("The following commands are proxied directly to Nuxi in the app container:");
-  console.log("    add, analyze, build-module, cleanup, dev, devtools, generate, info, init, prepare, preview, typecheck, and upgrade");
+  console.log("COMMANDS PROXIED TO NUXT");
+  console.log("The following commands are proxied directly to the Nuxt CLI in the app container:");
+  console.log("    add, add-template, analyze, cleanup, curl, dev, devtools, docs, generate, info, module, prepare, preview, task, test, typecheck, and upgrade");
   console.log("Usage:");
   console.log("    npx nuxi-docker <COMMAND> [args]");
   console.log("");
-  console.log("NUXI BUILD");
-  console.log("To run Nuxi's build command in the app container (useful to avoid collision with docker-compose build):");
-  console.log("    npx nuxi-docker nuxi-build [args]");
+  console.log("NUXT BUILD");
+  console.log("To run Nuxt's build command in the app container (the name avoids a collision with docker compose build):");
+  console.log("    npx nuxi-docker nuxt-build [args]");
+  console.log("Any other Nuxt command, such as start, can be run with:");
+  console.log("    npx nuxi-docker nuxt <COMMAND> [args]");
   console.log("");
   console.log("COMMANDS PROXIED TO BINARIES IN THE APP CONTAINER");
-  console.log("The commands 'nuxi', 'nuxt', 'node', 'npm', 'npx', 'yarn', 'pnpm', 'pnpx', 'bun', and 'bunx' are proxied to the binaries in the app container.");
+  console.log("The commands 'node', 'npm', 'npx', 'yarn', 'pnpm', 'pnpx', 'bun', and 'bunx' are proxied to the binaries in the app container.");
   console.log("Usage:");
   console.log("    npx nuxi-docker <COMMAND> [args]");
   console.log("");
@@ -223,44 +225,44 @@ function serviceIsRunning(service) {
 
 switch (process.argv[2]) {
 
-  // Intercept some nuxi commands and proxy them to the nuxi cli on the app container
+  // Intercept the nuxt commands and proxy them to the nuxt cli on the app container.
+  // "build" and "start" are missing because they are also Docker Compose commands
   case "add":
+  case "add-template":
   case "analyze":
-  case "build-module":
   case "cleanup":
+  case "curl":
   case "dev":
   case "devtools":
+  case "docs":
   case "generate":
   case "info":
+  case "module":
   case "prepare":
   case "preview":
+  case "task":
+  case "test":
   case "typecheck":
   case "upgrade":
     serviceIsRunning("nuxt-app");
-    args.push("exec", "nuxt-app", "npx", "nuxi", ...process.argv.slice(2));
+    args.push("exec", "nuxt-app", "npx", "nuxt", ...process.argv.slice(2));
     break;
 
-  // Proxy build to the nuxi cli on the app container
-  case "nuxi-build":
+  // Proxy build to the nuxt cli on the app container
+  case "nuxt-build":
+  case "nuxi-build": // the name before nuxi became nuxt
     serviceIsRunning("nuxt-app");
-    args.push(
-      "exec",
-      "nuxt-app",
-      "npx",
-      "nuxi",
-      "build",
-      ...process.argv.slice(3)
-    );
+    args.push("exec", "nuxt-app", "npx", "nuxt", "build", ...process.argv.slice(3));
     break;
 
-  // Proxy commands to the nuxi cli on the application container
-  case "nuxi":
+  // Proxy any command to the nuxt cli on the app container
+  case "nuxt":
+  case "nuxi": // the name before nuxi became nuxt
     serviceIsRunning("nuxt-app");
-    args.push("exec", "nuxt-app", "npx", "nuxi", ...process.argv.slice(3));
+    args.push("exec", "nuxt-app", "npx", "nuxt", ...process.argv.slice(3));
     break;
 
   // Proxy commands to appropriate binaries and applications on the application container
-  case "nuxt":
   case "node":
   case "npm":
   case "npx":
