@@ -8,54 +8,54 @@ import * as path from "path";
 
 function help() {
   console.log("");
-  console.log("nuxi-docker - a preconfigured docker environment to interact with Nuxt projects using the Nuxt CLI");
+  console.log("nuxt-docker - a preconfigured docker environment to interact with Nuxt projects using the Nuxt CLI");
   console.log("");
   console.log("QUICK START");
   console.log("Start a new project:");
-  console.log("    npx nuxi-docker init <PROJECT>");
+  console.log("    npx nuxt-docker init <PROJECT>");
   console.log("Or install in an existing project:");
-  console.log("    npx nuxi-docker install");
+  console.log("    npx nuxt-docker install");
   console.log("Bring up the containers:");
-  console.log("    npx nuxi-docker up -d");
+  console.log("    npx nuxt-docker up -d");
   console.log("");
   console.log("Start the development site:");
-  console.log("    npx nuxi-docker dev");
+  console.log("    npx nuxt-docker dev");
   console.log("");
   console.log("INITIALISATION");
-  console.log("To create a new Nuxt.js project and set it up within the Nuxi-Docker environment:");
-  console.log("    npx nuxi-docker init <PROJECT> [options]");
+  console.log("To create a new Nuxt.js project and set it up within the Nuxt-Docker environment:");
+  console.log("    npx nuxt-docker init <PROJECT> [options]");
   console.log("The options are passed to create-nuxt.");
   console.log("");
   console.log("INSTALLATION");
-  console.log("To integrate Nuxi-Docker into an existing Nuxt.js project:");
-  console.log("    npx nuxi-docker install");
+  console.log("To integrate Nuxt-Docker into an existing Nuxt.js project:");
+  console.log("    npx nuxt-docker install");
   console.log("");
   console.log("COMMANDS PROXIED TO NUXT");
   console.log("The following commands are proxied directly to the Nuxt CLI in the app container:");
   console.log("    add, add-template, analyze, cleanup, curl, dev, devtools, docs, generate, info, module, prepare, preview, task, test, typecheck, and upgrade");
   console.log("Usage:");
-  console.log("    npx nuxi-docker <COMMAND> [args]");
+  console.log("    npx nuxt-docker <COMMAND> [args]");
   console.log("");
   console.log("NUXT BUILD");
   console.log("To run Nuxt's build command in the app container (the name avoids a collision with docker compose build):");
-  console.log("    npx nuxi-docker nuxt-build [args]");
+  console.log("    npx nuxt-docker nuxt-build [args]");
   console.log("Any other Nuxt command, such as start, can be run with:");
-  console.log("    npx nuxi-docker nuxt <COMMAND> [args]");
+  console.log("    npx nuxt-docker nuxt <COMMAND> [args]");
   console.log("");
   console.log("COMMANDS PROXIED TO BINARIES IN THE APP CONTAINER");
   console.log("The commands 'node', 'npm', 'npx', 'yarn', 'pnpm', 'pnpx', 'bun', and 'bunx' are proxied to the binaries in the app container.");
   console.log("Usage:");
-  console.log("    npx nuxi-docker <COMMAND> [args]");
+  console.log("    npx nuxt-docker <COMMAND> [args]");
   console.log("");
   console.log("SHELL ACCESS");
   console.log("Initiate a terminal in the app container:");
-  console.log("    npx nuxi-docker shell");
+  console.log("    npx nuxt-docker shell");
   console.log("");
   console.log("POSTGRES OPERATIONS");
   console.log("Commands prefixed with 'postgres' are forwarded to the Postgres container:");
-  console.log("    npx nuxi-docker postgres [args]");
-  console.log("    npx nuxi-docker postgres shell");
-  console.log("    npx nuxi-docker psql [args]");
+  console.log("    npx nuxt-docker postgres [args]");
+  console.log("    npx nuxt-docker postgres shell");
+  console.log("    npx nuxt-docker psql [args]");
   console.log("");
   console.log("DOCKER COMPOSE PROXY");
   console.log("Any other command is proxied to Docker Compose.");
@@ -136,10 +136,10 @@ if (process.argv[2] == "install") {
   console.log("install complete!");
   console.log("");
   console.log("to bring the containers up:");
-  console.log("    npx nuxi-docker up -d");
+  console.log("    npx nuxt-docker up -d");
   console.log("");
   console.log("to start the dev site:");
-  console.log("    npx nuxi-docker dev");
+  console.log("    npx nuxt-docker dev");
   console.log("");
   console.log("--------------------------------------");
 
@@ -149,12 +149,12 @@ if (process.argv[2] == "install") {
 // init command
 if (process.argv[2] === "init") {
   console.log("")
-  console.log("welcome to nuxi-docker")
+  console.log("welcome to nuxt-docker")
   console.log("")
   const [PROJECT_DIRECTORY = "nuxt-app", ...options] = process.argv.slice(3);
   if (PROJECT_DIRECTORY.startsWith("-")) {
     console.error("The project directory must come before any options:");
-    console.error("    npx nuxi-docker init <PROJECT> [options]");
+    console.error("    npx nuxt-docker init <PROJECT> [options]");
     process.exit(1);
   }
   console.log("building the init container then passing you to create-nuxt")
@@ -174,7 +174,7 @@ if (process.argv[2] === "init") {
     "npx", "--yes", "create-nuxt@latest", PROJECT_DIRECTORY, ...options,
   ]);
   if (status !== 0) {
-    console.error("nuxi-docker: failed to create the project");
+    console.error("nuxt-docker: failed to create the project");
     process.exit(status);
   }
 
@@ -188,10 +188,10 @@ if (process.argv[2] === "init") {
   console.log(`    cd ${PROJECT_DIRECTORY}`);
   console.log("");
   console.log("to bring the containers up:");
-  console.log("    npx nuxi-docker up -d");
+  console.log("    npx nuxt-docker up -d");
   console.log("");
   console.log("to start the dev site:");
-  console.log("    npx nuxi-docker dev");
+  console.log("    npx nuxt-docker dev");
   console.log("");
   console.log("--------------------------------------");
 
@@ -214,7 +214,7 @@ function serviceIsRunning(service) {
   }
   if (stdout.toString().trim().length == 0) {
     console.error(`The ${service} container is not running.`);
-    console.error("Bring the container up with npx nuxi-docker up -d");
+    console.error("Bring the container up with npx nuxt-docker up -d");
     process.exit(1);
   }
 }
@@ -322,9 +322,9 @@ switch (process.argv[2]) {
 const { status } = dockerCompose(COMPOSE_FILE, args);
 if (status !== 0) {
   console.error("");
-  console.error("nuxi-docker: failed to execute this command:");
+  console.error("nuxt-docker: failed to execute this command:");
   console.error(`    ${DOCKER_COMPOSE.join(" ")} -f ${COMPOSE_FILE} ${args.join(" ")}`);
   console.error("");
-  console.error("npx nuxi-docker help for a list of valid commands");
+  console.error("npx nuxt-docker help for a list of valid commands");
   process.exit(status);
 }

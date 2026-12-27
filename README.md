@@ -1,51 +1,53 @@
-# Nuxi-Docker
+# Nuxt-Docker
 
-Nuxi-Docker is a preconfigured Docker development environment for Nuxt.js projects, with a drop-in replacement for the Nuxt CLI.
+Nuxt-Docker is a preconfigured Docker development environment for Nuxt.js projects, with a drop-in replacement for the Nuxt CLI.
 
 Inspired by [Laravel Sail](https://laravel.com/docs/sail) and [Vessel](https://vessel.shippingdocker.com/).
+
+> Nuxt-Docker used to be called `nuxi-docker`. See [moving from `nuxi-docker`](#moving-from-nuxi-docker) if you have an existing project.
 
 ## Quick Start
 
 Create a new Nuxt.js project:
 
 ```bash
-npx nuxi-docker init my-project
+npx nuxt-docker init my-project
 ```
 
 Bring up the Docker environment:
 
 ```bash
-npx nuxi-docker up -d
+npx nuxt-docker up -d
 ```
 
-Use `nuxi-docker` as a drop-in replacement for `nuxt`:
+Use `nuxt-docker` as a drop-in replacement for `nuxt`:
 
 ```bash
-npx nuxi-docker dev
+npx nuxt-docker dev
 ```
 
 ## Installation
 
 ### Creating a New Project
 
-To create a new Nuxt.js project and set it up within the Nuxi-Docker environment:
+To create a new Nuxt.js project and set it up within the Nuxt-Docker environment:
 
 ```bash
-npx nuxi-docker init <PROJECT> [options]
+npx nuxt-docker init <PROJECT> [options]
 ```
 
 This command creates the project with [`create-nuxt`](https://nuxt.com/docs/getting-started/installation), then copies the necessary Docker configurations into it. Any options are passed to `create-nuxt`, for example to choose a template and package manager:
 
 ```bash
-npx nuxi-docker init my-project --template minimal --packageManager pnpm
+npx nuxt-docker init my-project --template minimal --packageManager pnpm
 ```
 
-### Installing Nuxi-Docker in an Existing Nuxt Project
+### Installing Nuxt-Docker in an Existing Nuxt Project
 
-If you already have an existing Nuxt.js project and want to integrate it with the Nuxi-Docker environment, you can use the `install` command:
+If you already have an existing Nuxt.js project and want to integrate it with the Nuxt-Docker environment, you can use the `install` command:
 
 ```bash
-npx nuxi-docker install
+npx nuxt-docker install
 ```
 
 This command sets up the necessary configurations and Docker environment within your current Nuxt project.
@@ -57,7 +59,7 @@ This command sets up the necessary configurations and Docker environment within 
 To start the Docker environment:
 
 ```bash
-npx nuxi-docker up -d
+npx nuxt-docker up -d
 ```
 
 ### Running Several Projects at Once
@@ -82,7 +84,7 @@ export default defineNuxtConfig({
 });
 ```
 
-Then recreate the containers with `npx nuxi-docker up -d`. If your `docker-compose.yml` was created by version 0.0.13 or earlier, first update the ports of `nuxt-app` to match the [current version](docker/docker-compose.yml).
+Then recreate the containers with `npx nuxt-docker up -d`. If your `docker-compose.yml` was created by `nuxi-docker`, first update the ports of `nuxt-app` to match the [current version](docker/docker-compose.yml).
 
 ### Commands Proxied to Nuxt
 
@@ -109,7 +111,7 @@ The following commands are proxied directly to the [Nuxt CLI](https://nuxt.com/d
 To use these commands, execute:
 
 ```bash
-npx nuxi-docker <COMMAND> [args]
+npx nuxt-docker <COMMAND> [args]
 ```
 
 ### Nuxt Build
@@ -117,13 +119,13 @@ npx nuxi-docker <COMMAND> [args]
 To avoid collision with Docker Compose's `build`, use `nuxt-build` to run Nuxt's build in the app container:
 
 ```bash
-npx nuxi-docker nuxt-build [args]
+npx nuxt-docker nuxt-build [args]
 ```
 
 Any other Nuxt command can be run with `nuxt`. For example, `start` on its own is a Docker Compose command, so to run Nuxt's:
 
 ```bash
-npx nuxi-docker nuxt start
+npx nuxt-docker nuxt start
 ```
 
 The older names `nuxi` and `nuxi-build` still work, and do the same as `nuxt` and `nuxt-build`.
@@ -133,7 +135,7 @@ The older names `nuxi` and `nuxi-build` still work, and do the same as `nuxt` an
 The commands `node`, `npm`, `npx`, `yarn`, `pnpm`, `pnpx`, `bun`, and `bunx` are proxied to the binaries in the app container. Use them by running:
 
 ```bash
-npx nuxi-docker <COMMAND> [args]
+npx nuxt-docker <COMMAND> [args]
 ```
 
 ### Shell Access
@@ -141,29 +143,40 @@ npx nuxi-docker <COMMAND> [args]
 Initiate a terminal in the app container using:
 
 ```bash
-npx nuxi-docker shell
+npx nuxt-docker shell
 ```
 
 ### Postgres Operations
 
 Commands prefixed with `postgres` are forwarded to the Postgres container:
 
-- `npx nuxi-docker postgres [args]`: Execute Postgres-related commands.
-- `npx nuxi-docker postgres shell`: Initiate a terminal in the Postgres container.
-- `npx nuxi-docker psql [args]`: Open a Postgres CLI terminal in the Postgres container.
+- `npx nuxt-docker postgres [args]`: Execute Postgres-related commands.
+- `npx nuxt-docker postgres shell`: Initiate a terminal in the Postgres container.
+- `npx nuxt-docker psql [args]`: Open a Postgres CLI terminal in the Postgres container.
+
+### Moving from `nuxi-docker`
+
+Use `npx nuxt-docker` wherever you used `npx nuxi-docker`. The commands and your project's `docker-compose.yml` and `.env` all keep working. If you installed the old package, replace it:
+
+```bash
+npm uninstall nuxi-docker
+npm install --save-dev nuxt-docker
+```
+
+Then rebuild the image as described below.
 
 ### Upgrading an Existing Project
 
-`docker-compose.yml` is copied into your project, so it isn't changed when Nuxi-Docker is updated. The app image does come from Nuxi-Docker, so rebuild it to get the latest version of Node:
+`docker-compose.yml` is copied into your project, so it isn't changed when Nuxt-Docker is updated. The app image does come from Nuxt-Docker, so rebuild it to get the latest version of Node:
 
 ```bash
-npx nuxi-docker up -d --build
+npx nuxt-docker up -d --build
 ```
 
-Projects created by version 0.0.13 or earlier use Postgres 15. **Changing the Postgres version doesn't convert an existing database**, and the container will refuse to start with the old data. To move to Postgres 18, first export your data while the old version is running:
+Projects created by `nuxi-docker` use Postgres 15. **Changing the Postgres version doesn't convert an existing database**, and the container will refuse to start with the old data. To move to Postgres 18, first export your data while the old version is running:
 
 ```bash
-npx nuxi-docker exec -T postgres pg_dumpall -U postgres > backup.sql
+npx nuxt-docker exec -T postgres pg_dumpall -U postgres > backup.sql
 ```
 
 Check that `backup.sql` contains your data. Then, in `docker-compose.yml`, change the image to `postgres:18` and rename the volume so that the old one is kept, noting that it is now mounted at `/var/lib/postgresql`:
@@ -183,8 +196,8 @@ volumes:
 Finally, start it and import the data:
 
 ```bash
-npx nuxi-docker up -d
-npx nuxi-docker exec -T postgres psql -U postgres < backup.sql
+npx nuxt-docker up -d
+npx nuxt-docker exec -T postgres psql -U postgres < backup.sql
 ```
 
 If you changed `POSTGRES_USER`, use that instead of `postgres` after `-U`.

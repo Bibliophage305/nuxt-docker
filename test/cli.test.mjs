@@ -31,7 +31,7 @@ process.exit(Number(process.env.STUB_EXIT));
 let tmp, project;
 
 beforeEach(() => {
-  tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nuxi-docker-"));
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nuxt-docker-"));
   project = path.join(tmp, "project");
   fs.mkdirSync(project);
   fs.mkdirSync(path.join(tmp, "bin"));
@@ -102,7 +102,7 @@ test("build and start are left to docker compose", () => {
 });
 
 test("init exits with 0 on success", () => {
-  fs.mkdirSync(path.join(project, "my-app")); // normally created by nuxi init
+  fs.mkdirSync(path.join(project, "my-app")); // normally created by create-nuxt
   assert.equal(run(["init", "my-app"]).status, 0);
 });
 
