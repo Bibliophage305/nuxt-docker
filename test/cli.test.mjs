@@ -108,3 +108,15 @@ test("init reports a failure to copy the project files", () => {
   assert.notEqual(status, 0);
   assert.doesNotMatch(stdout, /init complete/);
 });
+
+test("arguments are passed on exactly as given", () => {
+  addComposeFile();
+  const args = ["-e", "console.log('a b', \"$HOME\")", "*", ";", ""];
+  assert.deepEqual(run(["node", ...args]).commands, [["exec", "nuxt-app", "node", ...args]]);
+});
+
+test("init passes on the exit code when creating the project fails", () => {
+  const { status, stdout } = run(["init", "my-app"], { exit: 3 });
+  assert.equal(status, 3);
+  assert.doesNotMatch(stdout, /init complete/);
+});

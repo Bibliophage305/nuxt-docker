@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
-import { execSync } from "child_process";
+import { spawnSync } from "child_process";
 import { existsSync, copyFileSync } from "fs";
 import { config } from "dotenv";
 import { fileURLToPath } from "url";
+import * as os from "os";
 import * as path from "path";
 
 function help() {
@@ -77,22 +78,36 @@ function composeFileExists(composeFilename) {
 }
 
 // Define Docker Compose command prefix
-let DOCKER_COMPOSE;
-try {
-  execSync("docker compose", { stdio: "ignore" });
-  DOCKER_COMPOSE = "docker compose";
-} catch (error) {
-  DOCKER_COMPOSE = "docker-compose";
-}
+const DOCKER_COMPOSE =
+  spawnSync("docker", ["compose"], { stdio: "ignore" }).status === 0
+    ? ["docker", "compose"]
+    : ["docker-compose"];
 
 const __dirname = path.join(fileURLToPath(import.meta.url), "..", "..");
 const DOCKERFILE_DIRECTORY = path.join(__dirname, "docker");
 
-const env_variables = [
-  `DOCKERFILE_DIRECTORY="${DOCKERFILE_DIRECTORY}"`,
-  `DOCKER_USER_UID=${process.getuid()}`,
-  `DOCKER_USER_GID=${process.getgid()}`,
-];
+const env_variables = {
+  DOCKERFILE_DIRECTORY,
+  DOCKER_USER_UID: String(process.getuid()),
+  DOCKER_USER_GID: String(process.getgid()),
+};
+
+// Run Docker Compose without going through a shell, so that arguments reach it
+// exactly as the user gave them
+function dockerCompose(composeFile, args, stdio = "inherit") {
+  const [command, ...prefix] = DOCKER_COMPOSE;
+  const result = spawnSync(command, [...prefix, "-f", composeFile, ...args], {
+    stdio,
+    env: { ...process.env, ...env_variables },
+  });
+  if (result.error) {
+    console.error(`Unable to run ${DOCKER_COMPOSE.join(" ")}: ${result.error.message}`);
+    process.exit(1);
+  }
+  // The status is null if the command was killed by a signal
+  const status = result.status ?? 128 + os.constants.signals[result.signal];
+  return { status, stdout: result.stdout };
+}
 
 // install command
 if (process.argv[2] == "install") {
@@ -150,20 +165,12 @@ if (process.argv[2] === "init") {
   );
   composeFileExists(COMPOSE_FILE);
 
-  env_variables.push(
-    `PROJECT_DIRECTORY="${PROJECT_DIRECTORY}"`,
-    `PARENT_DIRECTORY="${PARENT_DIRECTORY}"`,
-  );
+  Object.assign(env_variables, { PROJECT_DIRECTORY, PARENT_DIRECTORY });
 
-  const BASE_ARGS = [DOCKER_COMPOSE, "-f", COMPOSE_FILE];
-
-  try {
-    execSync(
-      `${env_variables.join(" ")} ${BASE_ARGS.join(" ")} run --rm --build nuxt-app-init`,
-      { stdio: "inherit" }
-    );
-  } catch (err) {
-    throw err;
+  const { status } = dockerCompose(COMPOSE_FILE, ["run", "--rm", "--build", "nuxt-app-init"]);
+  if (status !== 0) {
+    console.error("nuxi-docker: failed to create the project");
+    process.exit(status);
   }
 
   for (const filename of ["docker-compose.yml", ".env"]) {
@@ -198,14 +205,16 @@ const COMPOSE_FILE = "docker-compose.yml";
 // Check if the Docker Compose file exists
 composeFileExists(COMPOSE_FILE);
 
-const BASE_ARGS = [DOCKER_COMPOSE, "-f", COMPOSE_FILE];
-
 const args = [];
 
 function appIsRunning() {
   // If `docker compose ps -q` returns nothing then no containers are running, and
   // nothing should execute unless it's being passed to the docker-compose binary
-  if (execSync(`${env_variables.join(" ")} ${BASE_ARGS.join(" ")} ps -q`).toString().length == 0) {
+  const { status, stdout } = dockerCompose(COMPOSE_FILE, ["ps", "-q"], ["inherit", "pipe", "inherit"]);
+  if (status !== 0) {
+    process.exit(status);
+  }
+  if (stdout.toString().trim().length == 0) {
     console.error("The container is not running.");
     console.error("Bring the container up with npx nuxi-docker up -d");
     process.exit(1);
@@ -272,7 +281,7 @@ switch (process.argv[2]) {
       "postgres",
       "bash",
       "-c",
-      `"PGPASSWORD=${process.env.POSTGRES_PASSWORD} psql -U ${process.env.POSTGRES_USER} ${process.env.POSTGRES_DATABASE}"`
+      `PGPASSWORD=${process.env.POSTGRES_PASSWORD} psql -U ${process.env.POSTGRES_USER} ${process.env.POSTGRES_DATABASE}`
     );
     break;
 
@@ -309,13 +318,12 @@ switch (process.argv[2]) {
 }
 
 // Run Docker Compose with the defined arguments
-try {
-  execSync(`${env_variables.join(" ")} ${BASE_ARGS.join(" ")} ${args.join(" ")}`, { stdio: "inherit" });
-} catch (err) {
+const { status } = dockerCompose(COMPOSE_FILE, args);
+if (status !== 0) {
   console.error("");
   console.error("nuxi-docker: failed to execute this command:");
-  console.error(`    ${BASE_ARGS.join(" ")} ${args.join(" ")}`);
+  console.error(`    ${DOCKER_COMPOSE.join(" ")} -f ${COMPOSE_FILE} ${args.join(" ")}`);
   console.error("");
   console.error("npx nuxi-docker help for a list of valid commands");
-  process.exit(err.status ?? 1);
+  process.exit(status);
 }
