@@ -120,3 +120,25 @@ test("init passes on the exit code when creating the project fails", () => {
   assert.equal(status, 3);
   assert.doesNotMatch(stdout, /init complete/);
 });
+
+// Run the command given to `exec postgres` with a psql which prints what it receives
+function runPsql(args, env) {
+  addComposeFile();
+  const [[exec, service, command, ...rest]] = run(["psql", ...args]).commands;
+  assert.deepEqual([exec, service], ["exec", "postgres"]);
+  fs.writeFileSync(
+    path.join(tmp, "bin", "psql"),
+    '#!/bin/sh\nprintf "%s\\n" "$PGUSER" "$PGDATABASE" "$@"\n',
+    { mode: 0o755 }
+  );
+  const { stdout } = spawnSync(command, rest, {
+    encoding: "utf8",
+    env: { PATH: `${path.join(tmp, "bin")}${path.delimiter}${process.env.PATH}`, ...env },
+  });
+  return stdout.trimEnd().split("\n");
+}
+
+test("psql uses the postgres container's credentials", () => {
+  assert.deepEqual(runPsql([], { POSTGRES_USER: "me", POSTGRES_DB: "app" }), ["me", "app"]);
+  assert.deepEqual(runPsql([], {}), ["postgres", "postgres"]);
+});

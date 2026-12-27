@@ -273,15 +273,16 @@ switch (process.argv[2]) {
     args.push("exec", "nuxt-app", process.argv[2], ...process.argv.slice(3));
     break;
 
-  // Initiate a PostgreSQL CLI terminal session within the postgres container
+  // Initiate a PostgreSQL CLI terminal session within the postgres container, using
+  // the credentials that the container itself was configured with
   case "psql":
     appIsRunning();
     args.push(
       "exec",
       "postgres",
-      "bash",
+      "sh",
       "-c",
-      `PGPASSWORD=${process.env.POSTGRES_PASSWORD} psql -U ${process.env.POSTGRES_USER} ${process.env.POSTGRES_DATABASE}`
+      'export PGUSER="${POSTGRES_USER:-postgres}"; export PGDATABASE="${POSTGRES_DB:-$PGUSER}"; exec psql'
     );
     break;
 
