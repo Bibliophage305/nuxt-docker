@@ -84,3 +84,8 @@ test("nuxi-build runs nuxi build without passing on its own name", () => {
   const { commands } = run(["nuxi-build", "--prerender"]);
   assert.deepEqual(commands, [["exec", "nuxt-app", "npx", "nuxi", "build", "--prerender"]]);
 });
+
+test("init exits with 0 on success", () => {
+  fs.mkdirSync(path.join(project, "my-app")); // normally created by nuxi init
+  assert.equal(run(["init", "my-app"]).status, 0);
+});

@@ -194,7 +194,7 @@ if (process.argv[2] === "init") {
   console.log("");
   console.log("--------------------------------------");
 
-  process.exit(1);
+  process.exit(0);
 }
 
 config();
