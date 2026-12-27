@@ -56,6 +56,30 @@ To start the Docker environment:
 npx nuxi-docker up -d
 ```
 
+### Running Several Projects at Once
+
+Each project needs its own ports on the host. Set them in the `.env` of the project:
+
+```bash
+APP_PORT=3001
+HMR_PORT=24679
+POSTGRES_PORT=5433
+```
+
+If you change `HMR_PORT`, which is used for hot module replacement, tell Nuxt to use the same port in `nuxt.config.ts`:
+
+```ts
+export default defineNuxtConfig({
+  vite: {
+    server: {
+      hmr: { port: Number(process.env.HMR_PORT) || 24678 },
+    },
+  },
+});
+```
+
+Then recreate the containers with `npx nuxi-docker up -d`. If your `docker-compose.yml` was created by version 0.0.13 or earlier, first update the ports of `nuxt-app` to match the [current version](docker/docker-compose.yml).
+
 ### Commands Proxied to Nuxi
 
 The following commands are proxied directly to Nuxi in the app container:

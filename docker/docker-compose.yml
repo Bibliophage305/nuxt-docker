@@ -27,8 +27,9 @@ services:
         - DOCKER_USER_GID=${DOCKER_USER_GID}
     tty: true
     ports:
-      - "3000:3000"
-      - "24678:24678"
+      - "${APP_PORT:-3000}:3000"
+      # The browser connects to the port that Vite listens on, so both sides must match
+      - "${HMR_PORT:-24678}:${HMR_PORT:-24678}"
     volumes:
       - .:/home/node/src
 
