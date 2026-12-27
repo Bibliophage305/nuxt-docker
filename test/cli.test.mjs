@@ -173,3 +173,21 @@ test("commands need the service they run in to be running", () => {
   assert.equal(run(["psql"], { running: "nuxt-app" }).status, 1);
   assert.equal(run(["psql"], { running: "postgres" }).status, 0);
 });
+
+test("init runs create-nuxt with the options it is given", () => {
+  fs.mkdirSync(path.join(project, "my app"));
+  const prefix = ["run", "--rm", "--build", "nuxt-app-init", "npx", "--yes", "create-nuxt@latest"];
+  assert.deepEqual(run(["init", "my app", "-t", "minimal"]).commands, [[...prefix, "my app", "-t", "minimal"]]);
+  assert.ok(fs.existsSync(path.join(project, "my app", "docker-compose.yml")));
+
+  const optionFirst = run(["init", "-t", "minimal"]);
+  assert.equal(optionFirst.status, 1);
+  assert.deepEqual(optionFirst.commands, []);
+});
+
+test("init keeps a .env that came with the template", () => {
+  fs.mkdirSync(path.join(project, "my-app"));
+  fs.writeFileSync(path.join(project, "my-app", ".env"), "MINE=1\n");
+  assert.equal(run(["init", "my-app"]).status, 0);
+  assert.equal(fs.readFileSync(path.join(project, "my-app", ".env"), "utf8"), "MINE=1\n");
+});

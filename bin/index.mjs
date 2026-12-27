@@ -24,7 +24,8 @@ function help() {
   console.log("");
   console.log("INITIALISATION");
   console.log("To create a new Nuxt.js project and set it up within the Nuxi-Docker environment:");
-  console.log("    npx nuxi-docker init <PROJECT>");
+  console.log("    npx nuxi-docker init <PROJECT> [options]");
+  console.log("The options are passed to create-nuxt.");
   console.log("");
   console.log("INSTALLATION");
   console.log("To integrate Nuxi-Docker into an existing Nuxt.js project:");
@@ -111,28 +112,25 @@ function dockerCompose(composeFile, args, stdio = "inherit") {
   return { status, stdout: result.stdout };
 }
 
+const COMPOSE_FILENAME = "docker-compose.yml";
+
+function copyProjectFiles(projectDirectory) {
+  const source = path.join(__dirname, "docker");
+  copyFileSync(path.join(source, COMPOSE_FILENAME), path.join(projectDirectory, COMPOSE_FILENAME));
+  if (existsSync(path.join(projectDirectory, ".env"))) {
+    console.log(".env already exists in this project, skipping");
+  } else {
+    copyFileSync(path.join(source, ".env"), path.join(projectDirectory, ".env"));
+  }
+}
+
 // install command
 if (process.argv[2] == "install") {
-  const PROJECT_DIRECTORY = process.cwd();
-  const COMPOSE_FILENAME = "docker-compose.yml";
-  const files_to_copy = [];
-  if (existsSync(path.join(PROJECT_DIRECTORY, COMPOSE_FILENAME))) {
+  if (existsSync(COMPOSE_FILENAME)) {
     console.log(`${COMPOSE_FILENAME} already exists in this project`);
     process.exit(1);
   }
-  files_to_copy.push(COMPOSE_FILENAME);
-  if (existsSync(path.join(PROJECT_DIRECTORY, ".env"))) {
-    console.log(".env already exists in this project, skipping");
-  } else {
-    files_to_copy.push(".env");
-  }
-
-  for (const filename of files_to_copy) {
-    copyFileSync(
-      path.join(__dirname, "docker", filename),
-      path.join(PROJECT_DIRECTORY, filename)
-    );
-  }
+  copyProjectFiles(process.cwd());
 
   console.log("--------------------------------------");
   console.log("");
@@ -154,11 +152,14 @@ if (process.argv[2] === "init") {
   console.log("")
   console.log("welcome to nuxi-docker")
   console.log("")
-  console.log("building the init container then passing you to nuxi init")
+  const [PROJECT_DIRECTORY = "nuxt-app", ...options] = process.argv.slice(3);
+  if (PROJECT_DIRECTORY.startsWith("-")) {
+    console.error("The project directory must come before any options:");
+    console.error("    npx nuxi-docker init <PROJECT> [options]");
+    process.exit(1);
+  }
+  console.log("building the init container then passing you to create-nuxt")
   console.log("")
-  const PROJECT_DIRECTORY = path.join(
-    process.argv.length > 3 ? process.argv[3] : "nuxt-app"
-  );
   const PARENT_DIRECTORY = process.cwd();
   const COMPOSE_FILE = path.join(
     __dirname,
@@ -167,20 +168,18 @@ if (process.argv[2] === "init") {
   );
   composeFileExists(COMPOSE_FILE);
 
-  Object.assign(env_variables, { PROJECT_DIRECTORY, PARENT_DIRECTORY });
+  env_variables.PARENT_DIRECTORY = PARENT_DIRECTORY;
 
-  const { status } = dockerCompose(COMPOSE_FILE, ["run", "--rm", "--build", "nuxt-app-init"]);
+  const { status } = dockerCompose(COMPOSE_FILE, [
+    "run", "--rm", "--build", "nuxt-app-init",
+    "npx", "--yes", "create-nuxt@latest", PROJECT_DIRECTORY, ...options,
+  ]);
   if (status !== 0) {
     console.error("nuxi-docker: failed to create the project");
     process.exit(status);
   }
 
-  for (const filename of ["docker-compose.yml", ".env"]) {
-    copyFileSync(
-      path.join(__dirname, "docker", filename),
-      path.join(PARENT_DIRECTORY, PROJECT_DIRECTORY, filename)
-    );
-  }
+  copyProjectFiles(path.join(PARENT_DIRECTORY, PROJECT_DIRECTORY));
 
   console.log("--------------------------------------");
   console.log("");
@@ -202,7 +201,7 @@ if (process.argv[2] === "init") {
 
 config();
 
-const COMPOSE_FILE = "docker-compose.yml";
+const COMPOSE_FILE = COMPOSE_FILENAME;
 
 // Check if the Docker Compose file exists
 composeFileExists(COMPOSE_FILE);

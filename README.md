@@ -31,10 +31,14 @@ npx nuxi-docker dev
 To create a new Nuxt.js project and set it up within the Nuxi-Docker environment:
 
 ```bash
-npx nuxi-docker init <PROJECT>
+npx nuxi-docker init <PROJECT> [options]
 ```
 
-This command automates project creation by executing `nuxi init <PROJECT>` and copying the necessary Docker configurations for the new project.
+This command creates the project with [`create-nuxt`](https://nuxt.com/docs/getting-started/installation), then copies the necessary Docker configurations into it. Any options are passed to `create-nuxt`, for example to choose a template and package manager:
+
+```bash
+npx nuxi-docker init my-project --template minimal --packageManager pnpm
+```
 
 ### Installing Nuxi-Docker in an Existing Nuxt Project
 

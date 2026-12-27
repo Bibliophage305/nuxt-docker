@@ -9,4 +9,3 @@ services:
         - DOCKER_USER_GID=${DOCKER_USER_GID}
     volumes:
       - "${PARENT_DIRECTORY}:/home/node/src"
-    command: ["npx", "nuxi", "init", "${PROJECT_DIRECTORY}"]
